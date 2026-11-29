@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SOUNDPEST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=UnifrakturMaguntia&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0a09;--ink:#e6e0d2;--dim:#8a8378;--line:#2a2724;--gold:#c9a46a;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--mono);min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6) 100%)}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.35;z-index:0}
+main{position:relative;z-index:2}
+
+/* lock */
+#lock{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}
+#lock h1{font-family:"UnifrakturMaguntia",serif;font-weight:400;font-size:clamp(56px,10vw,112px);line-height:1;
+  text-shadow:0 0 24px rgba(255,170,90,.3);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{text-shadow:0 0 40px rgba(255,170,90,.55)}}
+#lock p{color:var(--dim);margin:10px 0 28px;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+form{display:flex;justify-content:center;max-width:380px;margin:0 auto}
+input{flex:1;min-width:0;background:rgba(11,10,9,.8);border:1px solid #4a433a;border-right:0;color:var(--ink);padding:12px 14px;font:16px var(--mono);letter-spacing:.06em;outline:none}
+input:focus{border-color:var(--gold)}
+button{background:var(--gold);color:var(--bg);border:1px solid var(--gold);padding:0 18px;font:600 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+#msg{height:22px;margin-top:14px;font-size:13px;color:#d0705a}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* vault */
+#vault{display:none;max-width:1000px;margin:0 auto;padding:clamp(28px,6vw,72px) 20px}
+.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:30px;gap:16px;flex-wrap:wrap}
+.top h2{font-family:"VT323";font-weight:400;font-size:42px;letter-spacing:.1em;line-height:1}
+.top span{color:var(--dim);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.top a{color:var(--dim);font-size:12px;cursor:pointer;text-decoration:underline}
+.item{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.item h3{font-family:"VT323";font-weight:400;font-size:34px;letter-spacing:.06em;line-height:1}
+.item h3 small{font-size:20px;color:var(--gold);margin-left:10px}
+.item .k{font-size:12px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.item p{color:#bdb5a7;font-size:14px;margin-top:8px;max-width:60ch}
+.dl{text-align:right;min-width:180px}
+.dl button{padding:11px 18px}
+.dl .sz{display:block;font-size:12px;color:var(--dim);margin-top:6px}
+.bar{height:3px;background:var(--line);margin-top:8px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+@media(max-width:620px){.item{grid-template-columns:1fr}.dl{text-align:left}}
+.howto{margin-top:34px;color:var(--dim);font-size:13px}
+.howto b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<canvas id="bg" width="160" height="100"></canvas>
+<main>
+  <section id="lock">
+    <div>
+      <h1>Soundpest</h1>
+      <p>Private builds</p>
+      <form id="f" autocomplete="off">
+        <input id="pw" type="password" placeholder="Password" autofocus>
+        <button id="go" type="submit">Enter</button>
+      </form>
+      <div id="msg"></div>
+    </div>
+  </section>
+
+  <section id="vault">
+    <div class="top">
+      <h2>LATEST BUILDS</h2>
+      <span id="built"></span>
+      <a id="out">Lock</a>
+    </div>
+    <div id="list"></div>
+    <div class="howto">
+      <p><b>Install:</b> unzip, then copy the .vst3 folder into C:\Program Files\Common Files\VST3\ and rescan. Each zip has an INSTALL.txt. Plugins list under the maker Gunay.</p>
+      <p style="margin-top:8px">Windows 64-bit only. Test builds, not for sharing.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const VAULT={"salt": "chNPGn5zcoI07SiwPPmuwQ==", "iter": 600000, "m": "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"};
+const $=id=>document.getElementById(id);
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let KEY=null;
+
+async function derive(pw){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:b64(VAULT.salt),iterations:VAULT.iter,hash:"SHA-256"},base,256);
+  return new Uint8Array(bits);
+}
+async function importKey(raw){return crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"])}
+async function dec(key,buf){
+  const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);
+  return crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},key,u.slice(12));
+}
+async function openVault(raw){
+  KEY=await importKey(raw);
+  const m=JSON.parse(new TextDecoder().decode(await dec(KEY,b64(VAULT.m))));
+  try{sessionStorage.setItem("sp_k",btoa(String.fromCharCode(...raw)))}catch(e){}
+  render(m);
+}
+function fmt(n){return (n/1048576).toFixed(1)+" MB"}
+function render(m){
+  $("lock").style.display="none";$("vault").style.display="block";$("bg").style.opacity=".1";
+  $("built").textContent="Updated "+m.built;
+  $("list").innerHTML="";
+  for(const p of m.plugins){
+    const d=document.createElement("div");d.className="item";
+    d.innerHTML=`<div><h3>${p.name}<small>v${p.version}</small></h3><div class="k">${p.kind} · ${p.format}</div><p>${p.note}</p></div>
+      <div class="dl"><button>Download</button><span class="sz">${fmt(p.size)} zip</span><div class="bar"><i></i></div></div>`;
+    const btn=d.querySelector("button"),bar=d.querySelector(".bar"),fill=d.querySelector(".bar i"),sz=d.querySelector(".sz");
+    btn.onclick=async()=>{
+      btn.disabled=true;bar.style.display="block";
+      try{
+        const out=[];
+        for(let i=0;i<p.parts.length;i++){
+          sz.textContent=`Part ${i+1} of ${p.parts.length}`;
+          const r=await fetch("f/"+p.parts[i]);if(!r.ok)throw new Error("missing file "+p.parts[i]);
+          out.push(new Uint8Array(await dec(KEY,await r.arrayBuffer())));
+          fill.style.width=((i+1)/p.parts.length*100)+"%";
+        }
+        const url=URL.createObjectURL(new Blob(out,{type:"application/zip"}));
+        const a=document.createElement("a");a.href=url;a.download=p.file;document.body.appendChild(a);a.click();a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+        sz.textContent="Done · "+fmt(p.size);
+      }catch(e){sz.textContent="Failed: "+e.message}
+      btn.disabled=false;
+    };
+    $("list").appendChild(d);
+  }
+}
+$("f").onsubmit=async e=>{
+  e.preventDefault();const pw=$("pw").value;if(!pw)return;
+  $("go").disabled=true;$("msg").style.color="var(--dim)";$("msg").textContent="Opening...";
+  try{await openVault(await derive(pw));$("msg").textContent=""}
+  catch(err){$("msg").style.color="#d0705a";$("msg").textContent="Wrong password";$("f").classList.remove("shake");void $("f").offsetWidth;$("f").classList.add("shake")}
+  $("go").disabled=false;
+};
+$("out").onclick=()=>{try{sessionStorage.removeItem("sp_k")}catch(e){};location.reload()};
+(async()=>{try{const s=sessionStorage.getItem("sp_k");if(s)await openVault(b64(s))}catch(e){}})();
+
+/* background: dithered gate glow */
+const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const hash=(x,y)=>{const s=Math.sin(x*12.9898+y*78.233)*43758.5453;return s-Math.floor(s)};
+const cv=$("bg"),cx=cv.getContext("2d"),img=cx.createImageData(160,100),D=img.data;
+let last=0;
+function frame(now){
+  requestAnimationFrame(frame);if(now-last<110)return;last=now;const t=now/1000;
+  for(let y=0,p=0;y<100;y++)for(let x=0;x<160;x++,p+=4){
+    const dx=x-80,inner=Math.abs(dx)<22&&(y>46||dx*dx+(y-46)**2*1.6<484);
+    let v=inner?.05+.3*Math.exp(-((dx*dx)/80+((y-60)**2)/300))*(.85+.15*Math.sin(t*3)*Math.sin(t*5.1)):
+      ((y%7===0)||((x+(Math.floor(y/7)%2?7:0))%14===0)?.04:.14+hash(Math.floor((x+(Math.floor(y/7)%2?7:0))/14),Math.floor(y/7))*.12);
+    v+=(hash(x,y+Math.floor(t*9))-.5)*.06;
+    const on=v>(B[(y&3)*4+(x&3)]+.5)/16;
+    D[p]=on?221:14;D[p+1]=on?200:12;D[p+2]=on?170:10;D[p+3]=255;
+  }
+  cx.putImageData(img,0,0);
+}
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(frame);
+</script>
+</body>
+</html>
