@@ -45,10 +45,12 @@ button:disabled{opacity:.5;cursor:wait}
 .item p{color:#bdb5a7;font-size:14px;margin-top:8px;max-width:60ch}
 .dl{text-align:right;min-width:180px}
 .dl button{padding:11px 18px}
+.plat{display:flex;gap:6px;justify-content:flex-end}
+.dl button.na{background:transparent;color:var(--dim);border-color:var(--line);cursor:not-allowed;opacity:.85}
 .dl .sz{display:block;font-size:12px;color:var(--dim);margin-top:6px}
 .bar{height:3px;background:var(--line);margin-top:8px;display:none}
 .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
-@media(max-width:620px){.item{grid-template-columns:1fr}.dl{text-align:left}}
+@media(max-width:620px){.item{grid-template-columns:1fr}.dl{text-align:left}.plat{justify-content:flex-start}}
 .howto{margin-top:34px;color:var(--dim);font-size:13px}
 .howto b{color:var(--ink);font-weight:600}
 </style>
@@ -77,7 +79,7 @@ button:disabled{opacity:.5;cursor:wait}
     <div id="list"></div>
     <div class="howto">
       <p><b>Install:</b> unzip and add the plugin to your own VST folder, then rescan in your DAW.</p>
-      <p style="margin-top:8px">Windows 64-bit only. Test builds, not for sharing.</p>
+      <p style="margin-top:8px">Only PC (Windows 64-bit) builds exist so far. Mac and Linux are placeholders. Test builds, not for sharing.</p>
     </div>
   </section>
 </main>
@@ -112,8 +114,8 @@ function render(m){
   for(const p of m.plugins){
     const d=document.createElement("div");d.className="item";
     d.innerHTML=`<div><h3>${p.name}<small>v${p.version}</small></h3><div class="k">${p.kind} · ${p.format}</div><p>${p.note}</p></div>
-      <div class="dl"><button>Download</button><span class="sz">${fmt(p.size)} zip</span><div class="bar"><i></i></div></div>`;
-    const btn=d.querySelector("button"),bar=d.querySelector(".bar"),fill=d.querySelector(".bar i"),sz=d.querySelector(".sz");
+      <div class="dl"><div class="plat"><button class="pc">PC</button><button class="na" disabled title="Not built yet">Mac</button><button class="na" disabled title="Not built yet">Linux</button></div><span class="sz">PC · ${fmt(p.size)} zip</span><div class="bar"><i></i></div></div>`;
+    const btn=d.querySelector("button.pc"),bar=d.querySelector(".bar"),fill=d.querySelector(".bar i"),sz=d.querySelector(".sz");
     btn.onclick=async()=>{
       btn.disabled=true;bar.style.display="block";
       try{
