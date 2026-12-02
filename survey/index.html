@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SOUNDPEST - Tester survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=UnifrakturMaguntia&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0a09;--ink:#e6e0d2;--dim:#8a8378;--line:#2a2724;--gold:#c9a46a;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--mono);min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6) 100%)}
+main{max-width:720px;margin:0 auto;padding:clamp(28px,6vw,72px) 20px}
+h1{font-family:"UnifrakturMaguntia",serif;font-weight:400;font-size:clamp(48px,9vw,84px);line-height:1;text-shadow:0 0 24px rgba(255,170,90,.3)}
+.sub{color:var(--dim);margin:10px 0 30px;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+fieldset{border:0;border-top:1px solid var(--line);padding:22px 0 6px}
+legend{font-family:"VT323";font-size:30px;letter-spacing:.06em;color:var(--gold);padding-right:12px}
+label{display:block;margin:14px 0 6px;font-size:13px;letter-spacing:.04em}
+label small,.hint{color:var(--dim);font-size:12px}
+input[type=text],input[type=email],select,textarea{width:100%;background:rgba(11,10,9,.8);border:1px solid #4a433a;color:var(--ink);padding:10px 12px;font:15px var(--mono);outline:none;border-radius:0}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+select option{background:#151311}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.scale{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.scale input{position:absolute;opacity:0;width:0;height:0}
+.scale span{display:inline-block;min-width:40px;text-align:center;padding:7px 0;border:1px solid #4a433a;cursor:pointer;font-weight:600}
+.scale input:checked+span{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.scale input:focus-visible+span{outline:1px solid var(--gold);outline-offset:2px}
+.scale .ends{color:var(--dim);font-size:11px;margin:0 4px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts label{margin:0}
+.opts input{position:absolute;opacity:0;width:0;height:0}
+.opts span{display:inline-block;padding:7px 14px;border:1px solid #4a433a;cursor:pointer;font-size:13px}
+.opts input:checked+span{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.opts input:focus-visible+span{outline:1px solid var(--gold);outline-offset:2px}
+button{margin-top:30px;background:var(--gold);color:var(--bg);border:1px solid var(--gold);padding:13px 26px;font:600 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.req{color:var(--gold)}
+#err{color:#d0705a;font-size:13px;margin-top:12px;min-height:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Soundpest</h1>
+<p class="sub">Tester survey</p>
+
+<form id="f" action="https://formsubmit.co/gdemirci@gmail.com" method="POST">
+  <input type="hidden" name="_subject" id="subj" value="VST Survey">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_next" value="https://soundpest-sketch.github.io/soundpest-builds/survey/thanks.html">
+  <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+
+  <fieldset>
+    <legend>Plugin</legend>
+    <label for="plugin">Which plugin are you testing <span class="req">*</span></label>
+    <select id="plugin" name="Plugin" required>
+      <option value="">Select one</option>
+      <option>NECROPORTA</option>
+      <option>NECRO.EXE</option>
+      <option>ATRIUM</option>
+      <option>MYRTLE</option>
+      <option>NECROCHOIR</option>
+    </select>
+    <div class="row">
+      <div><label for="ver">Version <small>(shown on the download page)</small></label><input type="text" id="ver" name="Version" placeholder="e.g. 0.13"></div>
+      <div><label for="name">Your name</label><input type="text" id="name" name="Name"></div>
+    </div>
+    <label for="email">Your email <small>(optional, if you're happy to be contacted)</small></label>
+    <input type="email" id="email" name="email">
+  </fieldset>
+
+  <fieldset>
+    <legend>Setup</legend>
+    <label>Computer</label>
+    <div class="opts">
+      <label><input type="radio" name="Platform" value="Windows"><span>Windows</span></label>
+      <label><input type="radio" name="Platform" value="Mac (Apple silicon)"><span>Mac, Apple silicon</span></label>
+      <label><input type="radio" name="Platform" value="Mac (Intel)"><span>Mac, Intel</span></label>
+      <label><input type="radio" name="Platform" value="Linux"><span>Linux</span></label>
+    </div>
+    <div class="row">
+      <div><label for="os">OS version</label><input type="text" id="os" name="OS version" placeholder="e.g. Windows 11, macOS 14"></div>
+      <div><label for="daw">DAW and version</label><input type="text" id="daw" name="DAW" placeholder="e.g. Reaper 7, Ableton 12"></div>
+    </div>
+    <label>Format used</label>
+    <div class="opts">
+      <label><input type="checkbox" name="Format" value="VST3"><span>VST3</span></label>
+      <label><input type="checkbox" name="Format" value="AU"><span>AU</span></label>
+      <label><input type="checkbox" name="Format" value="CLAP"><span>CLAP</span></label>
+    </div>
+    <label>Did it install and load</label>
+    <div class="opts">
+      <label><input type="radio" name="Installed" value="Yes, no trouble"><span>Yes, no trouble</span></label>
+      <label><input type="radio" name="Installed" value="Yes, after some trouble"><span>Yes, after some trouble</span></label>
+      <label><input type="radio" name="Installed" value="No"><span>No</span></label>
+    </div>
+    <label for="inst">If there was trouble, what happened</label>
+    <textarea id="inst" name="Install problems"></textarea>
+  </fieldset>
+
+  <fieldset>
+    <legend>Ratings</legend>
+    <p class="hint">1 is poor, 5 is great. Skip any you can't judge.</p>
+    <div id="scales"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Bugs</legend>
+    <label>Any crashes, freezes or audio glitches</label>
+    <div class="opts">
+      <label><input type="radio" name="Crashes" value="None"><span>None</span></label>
+      <label><input type="radio" name="Crashes" value="Once"><span>Once</span></label>
+      <label><input type="radio" name="Crashes" value="More than once"><span>More than once</span></label>
+    </div>
+    <label for="bugs">Describe any bugs <small>(what you were doing, which preset, what happened)</small></label>
+    <textarea id="bugs" name="Bugs"></textarea>
+  </fieldset>
+
+  <fieldset>
+    <legend>Thoughts</legend>
+    <label for="like">What did you like most</label>
+    <textarea id="like" name="Liked"></textarea>
+    <label for="presets">Favourite presets or settings</label>
+    <input type="text" id="presets" name="Favourite presets">
+    <label for="change">What would you change or add</label>
+    <textarea id="change" name="Change or add"></textarea>
+    <label>Would you pay for it</label>
+    <div class="opts">
+      <label><input type="radio" name="Would pay" value="Yes"><span>Yes</span></label>
+      <label><input type="radio" name="Would pay" value="Maybe"><span>Maybe</span></label>
+      <label><input type="radio" name="Would pay" value="No"><span>No</span></label>
+    </div>
+    <label for="price">What would feel like a fair price <small>(USD)</small></label>
+    <input type="text" id="price" name="Fair price">
+    <label for="other">Anything else</label>
+    <textarea id="other" name="Other comments"></textarea>
+  </fieldset>
+
+  <button type="submit">Send</button>
+  <div id="err"></div>
+</form>
+</main>
+<script>
+const scales=[["Sound","Sound quality"],["Look","Look and feel of the window"],["Ease","Easy to use"],["Presets","Presets"],["CPU","CPU use (5 = light)"],["Overall","Overall"]];
+const box=document.getElementById("scales");
+for(const [n,l] of scales){
+  const d=document.createElement("div");
+  d.innerHTML=`<label>${l}</label><div class="scale">${[1,2,3,4,5].map(i=>`<label style="margin:0"><input type="radio" name="Rating - ${n}" value="${i}"><span>${i}</span></label>`).join("")}</div>`;
+  box.appendChild(d);
+}
+const sel=document.getElementById("plugin"),subj=document.getElementById("subj");
+const setSubj=()=>{subj.value=sel.value?"VST Survey - "+sel.value:"VST Survey"};
+sel.onchange=setSubj;
+const q=new URLSearchParams(location.search);
+if(q.get("p")){for(const o of sel.options)if(o.value===q.get("p"))sel.value=o.value;setSubj()}
+if(q.get("v"))document.getElementById("ver").value=q.get("v");
+document.getElementById("f").onsubmit=e=>{
+  if(!sel.value){e.preventDefault();document.getElementById("err").textContent="Pick which plugin you tested.";sel.focus();return}
+  setSubj();
+};
+</script>
+</body>
+</html>

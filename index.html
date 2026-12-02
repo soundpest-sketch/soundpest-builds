@@ -71,6 +71,8 @@ button.log[aria-expanded=true]::after{content:" \2212"}
 .changes.open{display:block}
 .changes li{font-size:13px;color:#bdb5a7;margin-bottom:10px}
 .changes li b{display:block;color:var(--gold);font-weight:600;font-size:12px;letter-spacing:.08em}
+a.fb{display:inline-block;margin:14px 0 0 10px;color:var(--dim);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+a.fb:hover{color:var(--gold)}
 .howto{margin-top:34px;color:var(--dim);font-size:13px}
 .howto b{color:var(--ink);font-weight:600}
 </style>
@@ -133,7 +135,7 @@ async function render(m){
   $("list").innerHTML="";
   for(const p of m.plugins){const KEY=await importKey(b64(p.ck));
     const d=document.createElement("div");d.className="item";
-    d.innerHTML=`<div><h3>${p.name}<small>v${p.version}</small></h3><div class="k">${p.kind} · ${p.format}</div>${(p.shot||p.trailer)?`<div class="media">${p.shot?`<img class="shot" alt="${p.name} window" style="--ar:${p.shot.w}/${p.shot.h}">`:""}${p.trailer?`<div class="trl"><button class="play">&#9654; Trailer</button><video controls playsinline preload="none"></video></div>`:""}</div>`:""}<p>${p.note}</p>${p.fix?`<div class="fix">${p.fix}</div>`:""}${p.changes?`<button class="log" aria-expanded="false">Change log</button><ul class="changes">${p.changes.map(c=>`<li><b>v${c[0]}</b>${c[1]}</li>`).join("")}</ul>`:""}</div>
+    d.innerHTML=`<div><h3>${p.name}<small>v${p.version}</small></h3><div class="k">${p.kind} · ${p.format}</div>${(p.shot||p.trailer)?`<div class="media">${p.shot?`<img class="shot" alt="${p.name} window" style="--ar:${p.shot.w}/${p.shot.h}">`:""}${p.trailer?`<div class="trl"><button class="play">&#9654; Trailer</button><video controls playsinline preload="none"></video></div>`:""}</div>`:""}<p>${p.note}</p>${p.fix?`<div class="fix">${p.fix}</div>`:""}${p.changes?`<button class="log" aria-expanded="false">Change log</button><ul class="changes">${p.changes.map(c=>`<li><b>v${c[0]}</b>${c[1]}</li>`).join("")}</ul>`:""}<a class="fb" href="survey/?p=${encodeURIComponent(p.name)}&v=${p.version}">Send feedback</a></div>
       <div class="dl"><div class="plat"><button class="pc">PC</button>${p.mac?`<button class="mac">Mac</button>`:`<button class="na" disabled title="Not built yet">Mac</button>`}</div><span class="sz">PC · ${fmt(p.size)} zip${p.mac?` · Mac v${p.mac.version} · ${fmt(p.mac.size)}`:""}</span><div class="bar"><i></i></div></div>`;
     const bar=d.querySelector(".bar"),fill=d.querySelector(".bar i"),sz=d.querySelector(".sz");
     const get=async(btn,spec,label)=>{
