@@ -85,7 +85,7 @@ a.fb:hover{color:var(--gold)}
       <h1>Soundpest</h1>
       <p>Private builds</p>
       <form id="f" autocomplete="off">
-        <input id="pw" type="password" placeholder="Password" autofocus>
+        <input id="pw" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Password" autofocus>
         <button id="go" type="submit">Enter</button>
       </form>
       <div id="msg"></div>
@@ -174,7 +174,7 @@ async function render(m){
   }
 }
 $("f").onsubmit=async e=>{
-  e.preventDefault();const pw=$("pw").value;if(!pw)return;
+  e.preventDefault();const pw=$("pw").value.trim().toLowerCase();if(!pw)return;
   $("go").disabled=true;$("msg").style.color="var(--dim)";$("msg").textContent="Opening...";
   try{await openVault(await derive(pw));$("msg").textContent=""}
   catch(err){$("msg").style.color="#d0705a";$("msg").textContent="Wrong password";$("f").classList.remove("shake");void $("f").offsetWidth;$("f").classList.add("shake")}
