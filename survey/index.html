@@ -50,10 +50,7 @@ button{margin-top:30px;background:var(--gold);color:var(--bg);border:1px solid v
 <h1>Soundpest</h1>
 <p class="sub">Tester survey</p>
 
-<form id="f" action="https://formsubmit.co/gdemirci@gmail.com" method="POST">
-  <input type="hidden" name="_subject" id="subj" value="VST Survey">
-  <input type="hidden" name="_template" value="table">
-  <input type="hidden" name="_next" value="https://soundpest-sketch.github.io/soundpest-builds/survey/thanks.html">
+<form id="f" action="#" method="POST">
   <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 
   <fieldset>
@@ -155,15 +152,23 @@ for(const [n,l] of scales){
   d.innerHTML=`<label>${l}</label><div class="scale">${[1,2,3,4,5].map(i=>`<label style="margin:0"><input type="radio" name="Rating - ${n}" value="${i}"><span>${i}</span></label>`).join("")}</div>`;
   box.appendChild(d);
 }
-const sel=document.getElementById("plugin"),subj=document.getElementById("subj");
-const setSubj=()=>{subj.value=sel.value?"VST Survey - "+sel.value:"VST Survey"};
-sel.onchange=setSubj;
+const sel=document.getElementById("plugin");
+const ACTION="https://docs.google.com/forms/d/e/1FAIpQLSfDDeQL3rHtoW4SK-5zzpcIJl_TuxwLVW9ecEaB_4dDSzmvPA/formResponse";
+const ENT={"Plugin": "1054725113", "Version": "1551159274", "Name": "118613823", "Email": "763346377", "Platform": "1399424744", "OS version": "1062371195", "DAW": "90072535", "Format": "1080946682", "Installed": "496865992", "Install problems": "1688007657", "Rating - Sound": "1026361707", "Rating - Look": "49643335", "Rating - Ease": "1913686777", "Rating - Presets": "140948099", "Rating - CPU": "1896316493", "Rating - Overall": "102440048", "Crashes": "1880090964", "Bugs": "1653806501", "Liked": "1420734751", "Favourite presets": "287429268", "Change or add": "1344321209", "Would pay": "1090119232", "Fair price": "426609268", "Other comments": "18579492"};
 const q=new URLSearchParams(location.search);
-if(q.get("p")){for(const o of sel.options)if(o.value===q.get("p"))sel.value=o.value;setSubj()}
+if(q.get("p")){for(const o of sel.options)if(o.value===q.get("p"))sel.value=o.value}
 if(q.get("v"))document.getElementById("ver").value=q.get("v");
-document.getElementById("f").onsubmit=e=>{
-  if(!sel.value){e.preventDefault();document.getElementById("err").textContent="Pick which plugin you tested.";sel.focus();return}
-  setSubj();
+document.getElementById("f").onsubmit=async e=>{
+  e.preventDefault();
+  const err=document.getElementById("err"),btn=e.target.querySelector("button[type=submit]");
+  if(!sel.value){err.textContent="Pick which plugin you tested.";sel.focus();return}
+  const fd=new FormData(e.target);
+  if(fd.get("_honey"))return;
+  const body=new URLSearchParams();
+  for(const [k,v] of fd){const key=k==="email"?"Email":k;if(ENT[key]&&v!=="")body.append("entry."+ENT[key],v)}
+  btn.disabled=true;err.textContent="Sending...";
+  try{await fetch(ACTION,{method:"POST",mode:"no-cors",body});location.href="thanks.html"}
+  catch(x){btn.disabled=false;err.textContent="Could not send. Check your connection and try again."}
 };
 </script>
 </body>
